@@ -87,19 +87,19 @@ from sqlalchemy.ext.declarative import declarative_base
 from sqlalchemy.orm import sessionmaker
 
 # Create engine
-engine = create_engine(
-    "cloudflare_d1://account_id:api_token@database_id"
-)
+engine = create_engine("cloudflare_d1://account_id:api_token@database_id")
 
 # Create base and define model
 Base = declarative_base()
 
+
 class User(Base):
-    __tablename__ = 'users'
+    __tablename__ = "users"
 
     id = Column(Integer, primary_key=True)
     name = Column(String(50))
     email = Column(String(100))
+
 
 # Create tables
 Base.metadata.create_all(engine)
@@ -129,10 +129,12 @@ from sqlalchemy import create_engine, MetaData, Table, Column, Integer, String, 
 engine = create_engine("cloudflare_d1://account_id:api_token@database_id")
 
 metadata = MetaData()
-users = Table('users', metadata,
-    Column('id', Integer, primary_key=True),
-    Column('name', String(50)),
-    Column('email', String(100))
+users = Table(
+    "users",
+    metadata,
+    Column("id", Integer, primary_key=True),
+    Column("name", String(50)),
+    Column("email", String(100)),
 )
 
 # Create table
@@ -172,15 +174,16 @@ from sqlalchemy.ext.asyncio import create_async_engine
 from sqlalchemy import select, Column, Integer, String, MetaData, Table
 
 # Note the +async suffix in the URL
-engine = create_async_engine(
-    "cloudflare_d1+async://account_id:api_token@database_id"
-)
+engine = create_async_engine("cloudflare_d1+async://account_id:api_token@database_id")
 
 metadata = MetaData()
-users = Table('users', metadata,
-    Column('id', Integer, primary_key=True),
-    Column('name', String(50))
+users = Table(
+    "users",
+    metadata,
+    Column("id", Integer, primary_key=True),
+    Column("name", String(50)),
 )
+
 
 async def main():
     # Create tables
@@ -224,6 +227,7 @@ from workers import WorkerEntrypoint
 from sqlalchemy import MetaData, Table, select
 from sqlalchemy_cloudflare_d1 import create_engine_from_binding
 
+
 class MyWorker(WorkerEntrypoint):
     async def fetch(self, request):
         # Create engine from D1 binding (defined in wrangler.toml)
@@ -231,7 +235,7 @@ class MyWorker(WorkerEntrypoint):
 
         # Use SQLAlchemy Core as normal
         metadata = MetaData()
-        users = Table('users', metadata, autoload_with=engine)
+        users = Table("users", metadata, autoload_with=engine)
 
         with engine.connect() as conn:
             result = conn.execute(select(users).limit(10))
@@ -244,6 +248,7 @@ For raw cursor access in Workers:
 
 ```python
 from sqlalchemy_cloudflare_d1 import WorkerConnection
+
 
 class MyWorker(WorkerEntrypoint):
     async def fetch(self, request):
@@ -266,22 +271,22 @@ from sqlalchemy.dialects.sqlite import insert as sqlite_insert
 
 engine = create_engine("cloudflare_d1://account_id:api_token@database_id")
 
-df = pd.DataFrame({
-    "name": ["Alice", "Bob", "Charlie"],
-    "score": [85, 92, 78]
-})
+df = pd.DataFrame({"name": ["Alice", "Bob", "Charlie"], "score": [85, 92, 78]})
 
 # Basic insert
 df.to_sql("scores", con=engine, if_exists="append", index=False)
 
+
 # Upsert with OR REPLACE (updates existing rows on conflict)
 def sqlite_upsert(table, conn, keys, data_iter):
     from sqlalchemy.dialects.sqlite import insert as sqlite_insert
+
     sa_table = getattr(table, "table", table)
     rows = [dict(zip(keys, row)) for row in data_iter]
     if rows:
         stmt = sqlite_insert(sa_table).values(rows).prefix_with("OR REPLACE")
         conn.execute(stmt)
+
 
 df.to_sql("scores", con=engine, if_exists="append", index=False, method=sqlite_upsert)
 ```
@@ -295,20 +300,19 @@ import json
 from sqlalchemy import MetaData, Table, Column, Integer, String, select, exists, func
 
 metadata = MetaData()
-posts = Table('posts', metadata,
-    Column('id', Integer, primary_key=True),
-    Column('title', String(100)),
-    Column('tags', String),  # JSON array stored as TEXT: '["python", "sql"]'
+posts = Table(
+    "posts",
+    metadata,
+    Column("id", Integer, primary_key=True),
+    Column("title", String(100)),
+    Column("tags", String),  # JSON array stored as TEXT: '["python", "sql"]'
 )
 
 with engine.connect() as conn:
     # Find posts tagged with "python"
     je = func.json_each(posts.c.tags).table_valued("value").alias("je")
-    stmt = (
-        select(posts.c.title)
-        .where(exists(
-            select(1).select_from(je).where(je.c.value == "python")
-        ))
+    stmt = select(posts.c.title).where(
+        exists(select(1).select_from(je).where(je.c.value == "python"))
     )
     result = conn.execute(stmt)
     for row in result:
@@ -325,16 +329,14 @@ You can pass additional parameters via the connection string or engine creation:
 from sqlalchemy import create_engine
 
 # Via connection string query parameters
-engine = create_engine(
-    "cloudflare_d1://account_id:api_token@database_id?timeout=60"
-)
+engine = create_engine("cloudflare_d1://account_id:api_token@database_id?timeout=60")
 
 # Via connect_args
 engine = create_engine(
     "cloudflare_d1://account_id:api_token@database_id",
     connect_args={
         "timeout": 60,
-    }
+    },
 )
 ```
 
@@ -373,6 +375,7 @@ from sqlalchemy_cloudflare_d1.hyperdrive import (
     create_engine_from_hyperdrive,
     hyperdrive_connection,
 )
+
 
 class Default(WorkerEntrypoint):
     async def fetch(self, request):
