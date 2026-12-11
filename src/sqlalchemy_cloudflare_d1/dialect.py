@@ -560,6 +560,7 @@ class CloudflareD1Dialect(default.DefaultDialect):
         self, connection: Any, table_name: str, schema: Optional[str] = None, **kw: Any
     ) -> List[Dict[str, Any]]:
         """Get column information for a table."""
+        # nosemgrep: python.sqlalchemy.security.audit.avoid-sqlalchemy-text.avoid-sqlalchemy-text -- PRAGMA takes no bound parameters; the name is quoted
         query = text(
             f"PRAGMA table_info({self.identifier_preparer.quote_identifier(table_name)})"
         )
@@ -614,6 +615,7 @@ class CloudflareD1Dialect(default.DefaultDialect):
         self, connection: Any, table_name: str, schema: Optional[str] = None, **kw: Any
     ) -> List[Dict[str, Any]]:
         """Get foreign key constraints."""
+        # nosemgrep: python.sqlalchemy.security.audit.avoid-sqlalchemy-text.avoid-sqlalchemy-text -- PRAGMA takes no bound parameters; the name is quoted
         query = text(
             f"PRAGMA foreign_key_list({self.identifier_preparer.quote_identifier(table_name)})"
         )
@@ -643,6 +645,7 @@ class CloudflareD1Dialect(default.DefaultDialect):
         self, connection: Any, table_name: str, schema: Optional[str] = None, **kw: Any
     ) -> List[Dict[str, Any]]:
         """Get unique constraint information."""
+        # nosemgrep: python.sqlalchemy.security.audit.avoid-sqlalchemy-text.avoid-sqlalchemy-text -- PRAGMA takes no bound parameters; the name is quoted
         query = text(
             f"PRAGMA index_list({self.identifier_preparer.quote_identifier(table_name)})"
         )
@@ -679,6 +682,7 @@ class CloudflareD1Dialect(default.DefaultDialect):
         self, connection: Any, table_name: str, schema: Optional[str] = None, **kw: Any
     ) -> List[Dict[str, Any]]:
         """Get index information."""
+        # nosemgrep: python.sqlalchemy.security.audit.avoid-sqlalchemy-text.avoid-sqlalchemy-text -- PRAGMA takes no bound parameters; the name is quoted
         query = text(
             f"PRAGMA index_list({self.identifier_preparer.quote_identifier(table_name)})"
         )
@@ -707,6 +711,7 @@ class CloudflareD1Dialect(default.DefaultDialect):
 
     def _get_index_column_names(self, connection: Any, index_name: str) -> List[str]:
         """Get column names for an index."""
+        # nosemgrep: python.sqlalchemy.security.audit.avoid-sqlalchemy-text.avoid-sqlalchemy-text -- PRAGMA takes no bound parameters; the name is quoted
         col_query = text(
             f"PRAGMA index_info({self.identifier_preparer.quote_identifier(index_name)})"
         )

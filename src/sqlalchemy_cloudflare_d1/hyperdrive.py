@@ -86,9 +86,9 @@ DEFAULT_MYSQL_DRIVER = "pymysql"
 #: ``hyperdrive_connection()`` holds this lock and overlapping requests take
 #: turns instead of interleaving reads.
 #:
-#: Built lazily rather than at import: on Python 3.9 ``asyncio.Lock()`` binds
-#: to whichever loop is current when it is constructed, so a module-level lock
-#: raises "attached to a different loop" under any other loop.
+#: One lock per loop rather than one at import: an ``asyncio.Lock`` binds to
+#: the first loop that waits on it, so a single shared lock raises
+#: ``RuntimeError`` when another loop waits on it.
 _IO_LOCKS: "weakref.WeakKeyDictionary[Any, asyncio.Lock]" = weakref.WeakKeyDictionary()
 
 
