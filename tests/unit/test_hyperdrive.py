@@ -227,7 +227,7 @@ def test_every_driver_declares_an_installable_extra():
 
     from sqlalchemy_cloudflare_d1.hyperdrive import _DRIVERS
 
-    # Read pyproject textually: tomllib is 3.11+ and this package supports 3.9.
+    # Read pyproject textually: tomllib is 3.11+ and this package supports 3.10.
     pyproject = (Path(__file__).resolve().parents[2] / "pyproject.toml").read_text()
     section = pyproject.split("[project.optional-dependencies]", 1)[1]
     section = section.split("\n[", 1)[0]

@@ -6,7 +6,7 @@ This document explains the development setup, tools, and CI/CD pipeline for the 
 
 ### Prerequisites
 
-- Python 3.9+
+- Python 3.10+
 - [uv](https://docs.astral.sh/uv/) package manager
 
 ### Initial Setup
@@ -104,8 +104,8 @@ The project uses GitHub Actions for continuous integration and deployment:
 1. **CI** (`.github/workflows/ci.yml`):
    - Runs on every push and pull request
    - Pre-commit checks
-   - Linting across Python 3.9 and 3.12
-   - Testing across Python 3.9-3.12
+   - Linting across Python 3.10 and 3.12
+   - Testing across Python 3.10-3.12
    - Package building
 
 2. **Release** (`.github/workflows/release.yml`):

@@ -10,6 +10,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 ### Changed
+
+- Python 3.10 or later is required. Python 3.9 reached end of life in October 2025, and the patched releases of several development dependencies no longer support it.
+
 ### Fixed
 
 
