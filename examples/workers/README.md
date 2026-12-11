@@ -12,6 +12,7 @@ The example uses `WorkerConnection` from `sqlalchemy-cloudflare-d1` to wrap the 
 from workers import WorkerEntrypoint, Response
 from sqlalchemy_cloudflare_d1 import WorkerConnection
 
+
 class MyWorker(WorkerEntrypoint):
     async def fetch(self, request, env):
         # Wrap the D1 binding with WorkerConnection
@@ -100,8 +101,7 @@ Use `?` placeholders for safe parameterized queries:
 
 ```python
 await cursor.execute_async(
-    "INSERT INTO users (name, email) VALUES (?, ?)",
-    ("John Doe", "john@example.com")
+    "INSERT INTO users (name, email) VALUES (?, ?)", ("John Doe", "john@example.com")
 )
 ```
 
