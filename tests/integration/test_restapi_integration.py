@@ -27,9 +27,12 @@ from sqlalchemy import (
     String,
     Table,
     Text,
+    extract,
     func,
+    literal,
     select,
 )
+from sqlalchemy.exc import CompileError
 from sqlalchemy.dialects.sqlite import insert as sqlite_insert
 
 from tests.test_utils import make_sqlite_method, make_sqlite_upsert_method
@@ -363,6 +366,21 @@ class TestSQLInjectionPrevention:
                 assert len(rows) == 0
         finally:
             metadata.drop_all(d1_engine)
+
+    def test_sqli_extract_field(self, d1_engine):
+        """Test that an EXTRACT field cannot inject SQL."""
+        when = literal(datetime(2026, 12, 20, 10, 30, 45))
+        malicious_input = "Y', '2020') UNION SELECT name FROM sqlite_master --"
+
+        with d1_engine.connect() as conn:
+            with pytest.raises(CompileError):
+                conn.execute(select(extract(malicious_input, when)))
+
+            # Verify legitimate fields still work
+            row = conn.execute(
+                select(extract("year", when), extract("week", when))
+            ).fetchone()
+            assert tuple(row) == (2026, 50)
 
 
 # MARK: - SQLAlchemy Engine Tests
