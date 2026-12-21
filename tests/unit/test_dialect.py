@@ -70,6 +70,57 @@ def test_compiler_classes():
     assert isinstance(dialect.type_compiler, CloudflareD1TypeCompiler)
 
 
+# MARK: - EXTRACT
+
+
+@pytest.mark.parametrize(
+    "field, expected",
+    [
+        ("year", 2026),
+        ("month", 12),
+        ("day", 20),
+        ("hour", 10),
+        ("minute", 30),
+        ("second", 45),
+        ("dow", 0),
+        ("doy", 354),
+        ("week", 50),
+        ("epoch", 1797762645),
+    ],
+)
+def test_extract_supported_fields(field, expected):
+    """Test that each supported field returns the right value in SQLite."""
+    import sqlite3
+
+    from sqlalchemy import extract, literal_column, select
+
+    stmt = select(extract(field, literal_column("'2026-12-20 10:30:45'")))
+    sql = str(stmt.compile(dialect=CloudflareD1Dialect()))
+
+    assert sqlite3.connect(":memory:").execute(sql).fetchone() == (expected,)
+
+
+@pytest.mark.parametrize(
+    "field",
+    [
+        "Y', '2020') UNION SELECT name FROM sqlite_master --",
+        "Y'",
+        "year; DROP TABLE users",
+        "not_a_field",
+        "",
+    ],
+)
+def test_extract_rejects_unknown_fields(field):
+    """Test that an unknown field raises instead of reaching the SQL text."""
+    from sqlalchemy import column, extract, select
+    from sqlalchemy.exc import CompileError
+
+    stmt = select(extract(field, column("created_at")))
+
+    with pytest.raises(CompileError, match="not a valid extract argument"):
+        stmt.compile(dialect=CloudflareD1Dialect())
+
+
 def test_on_conflict_do_update_compilation():
     """Test that ON CONFLICT DO UPDATE (upsert) compiles correctly.
 

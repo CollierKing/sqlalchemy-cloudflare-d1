@@ -82,31 +82,6 @@ class CloudflareD1Compiler(SQLiteCompiler):
 
         return "CAST(%s AS %s)" % (self.process(cast.clause, **kw), sqlite_type)
 
-    def visit_extract(self, extract: Any, **kw: Any) -> str:
-        """Handle EXTRACT function."""
-        field = extract.field
-        expr = self.process(extract.expr, **kw)
-
-        # SQLite datetime extraction functions
-        if field == "year":
-            return f"CAST(strftime('%Y', {expr}) AS INTEGER)"
-        elif field == "month":
-            return f"CAST(strftime('%m', {expr}) AS INTEGER)"
-        elif field == "day":
-            return f"CAST(strftime('%d', {expr}) AS INTEGER)"
-        elif field == "hour":
-            return f"CAST(strftime('%H', {expr}) AS INTEGER)"
-        elif field == "minute":
-            return f"CAST(strftime('%M', {expr}) AS INTEGER)"
-        elif field == "second":
-            return f"CAST(strftime('%S', {expr}) AS INTEGER)"
-        elif field == "dow":  # day of week
-            return f"CAST(strftime('%w', {expr}) AS INTEGER)"
-        elif field == "doy":  # day of year
-            return f"CAST(strftime('%j', {expr}) AS INTEGER)"
-        else:
-            return f"strftime('%{field}', {expr})"
-
     def visit_regexp_match_op_binary(
         self, binary: Any, operator: Any, **kw: Any
     ) -> str:
