@@ -10,10 +10,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 ### Changed
+### Fixed
+
+
+## [0.4.2]
+
+### Security
+
+- `extract()` field names that the dialect did not recognize were written into the SQL text, so an application passing untrusted input as the field name was open to SQL injection. Unknown fields now raise `CompileError`, as in SQLAlchemy's SQLite dialect. Raw `strftime` letters such as `extract("W", ...)` are no longer accepted; use the named field (`"week"`).
+
+### Changed
 
 - Python 3.10 or later is required. Python 3.9 reached end of life in October 2025, and the patched releases of several development dependencies no longer support it.
 
 ### Fixed
+
+- `extract("week", ...)` and `extract("epoch", ...)` return the week number and Unix timestamp; before, they produced an invalid `strftime` format.
 
 
 ## [0.4.1]

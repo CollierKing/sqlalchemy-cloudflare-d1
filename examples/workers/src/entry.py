@@ -77,6 +77,8 @@ class Default(WorkerEntrypoint):
             return await self.test_sqli_orm()
         elif path == "sqli-like":
             return await self.test_sqli_like()
+        elif path == "sqli-extract":
+            return await self.test_sqli_extract()
         # Additional SQLAlchemy tests
         elif path == "sqlalchemy-upsert":
             return await self.test_sqlalchemy_upsert()
@@ -292,6 +294,7 @@ class Default(WorkerEntrypoint):
                 "/sqli-drop": "Test SQL injection prevention (DROP TABLE)",
                 "/sqli-orm": "Test SQL injection prevention (ORM filter)",
                 "/sqli-like": "Test SQL injection prevention (LIKE clause)",
+                "/sqli-extract": "Test SQL injection prevention (EXTRACT field)",
                 "/sqlalchemy-upsert": "Test SQLAlchemy ON CONFLICT upsert",
                 "/sqlalchemy-get-tables": "Test dialect get_table_names()",
                 "/empty-result-where": "Test empty result with WHERE clause",
@@ -1766,6 +1769,43 @@ class Default(WorkerEntrypoint):
                 pass
             return Response.json(
                 {"test": "sqli_like", "success": False, "error": str(e)},
+                status=500,
+            )
+
+    async def test_sqli_extract(self):
+        """Test that an EXTRACT field cannot inject SQL."""
+        from datetime import datetime
+
+        from sqlalchemy import extract, literal, select
+        from sqlalchemy.exc import CompileError
+
+        try:
+            when = literal(datetime(2026, 12, 20, 10, 30, 45))
+            malicious_input = "Y', '2020') UNION SELECT name FROM sqlite_master --"
+
+            with self.get_engine().connect() as conn:
+                try:
+                    conn.execute(select(extract(malicious_input, when)))
+                    rejected = False
+                except CompileError:
+                    rejected = True
+
+                # Verify legitimate fields still work
+                row = conn.execute(
+                    select(extract("year", when), extract("week", when))
+                ).fetchone()
+
+            return Response.json(
+                {
+                    "test": "sqli_extract",
+                    "success": rejected and tuple(row) == (2026, 50),
+                    "malicious_field_rejected": rejected,
+                    "legitimate_row": list(row),
+                }
+            )
+        except Exception as e:
+            return Response.json(
+                {"test": "sqli_extract", "success": False, "error": str(e)},
                 status=500,
             )
 
