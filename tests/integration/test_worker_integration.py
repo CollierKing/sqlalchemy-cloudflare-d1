@@ -428,6 +428,19 @@ class TestSQLInjectionPrevention:
         assert data["malicious_row_count"] == 0
         assert data["legitimate_row_count"] == 2
 
+    def test_sqli_extract_field(self, dev_server):
+        """Test that an EXTRACT field cannot inject SQL."""
+        port = dev_server
+        response = requests.get(f"http://localhost:{port}/sqli-extract")
+
+        assert response.status_code == 200
+        data = response.json()
+
+        assert data["test"] == "sqli_extract"
+        assert data["success"] is True
+        assert data["malicious_field_rejected"] is True
+        assert data["legitimate_row"] == [2026, 50]
+
 
 # MARK: - Additional SQLAlchemy Core Tests
 
